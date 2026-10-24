@@ -32,6 +32,56 @@ inspects the answer; the sample passes only if every grader passes; the
 framework moves to the next sample. At the end it averages, and the engine
 writes the row.
 
+## The whole setup, at a glance
+
+Everything an app needs, from the first task to the map gating its calls.
+Each step is detailed in the sections below; none of it runs when the app
+is used.
+
+1. **An evaluation test target**, separate from the app's own unit tests,
+   depending on `VoltaSDKEvals` and `VoltaSDK`.
+2. **Task files**, one per model feature and per language, in a folder
+   copied into that test bundle as resources. Their instructions are the
+   app's prompt strings, verbatim (see "Keep the task's instructions the
+   app's" below).
+3. **A scheme that sets an environment variable** (`MYAPP_EVALS=1`) that
+   every evaluation test checks, so a plain Cmd-U never calls a model.
+4. **A helper that measures and records**: run the task, upsert the row
+   into a map file in the repository, print it as an `[evals-entry]` line
+   for runs that cannot reach the repository, and return the pass rate.
+
+   ```swift
+   static func measure(_ task: EvalTask, provider: any ModelProvider, mode: EvalMode) async throws -> Double {
+       let evaluation = TaskEvaluation(task: task, provider: provider, mode: mode)
+       let result = try await evaluation.run()
+       let entry = CapabilityMap.entry(from: result, evaluation: evaluation, host: "Mac", judge: nil)
+       if let mapURL {                                    // the repo is on this disk (a Mac run)
+           var map = CapabilityMap.load(from: mapURL)
+           map.upsert(entry)                              // one row per (task, provider, mode)
+           try map.save(to: mapURL)
+       }
+       if let line = try? String(data: CapabilityMap.lineEncoder.encode(entry), encoding: .utf8) {
+           print("[evals-entry] \(line)")                 // merged later by scripts/evals-merge.py
+       }
+       return result.passRate
+   }
+   ```
+
+5. **One test per feature per shipped tier**, calling the helper and
+   asserting the floor that feature must hold.
+6. **The map in the app.** Add the same `capability-map.json` to the app
+   target as a resource, load it into `AIConfiguration.capabilities` with
+   `MeasuredCapabilities(contentsOf:)`, and pass
+   `task: TaskRequirement("myapp.meal-record.it", minimumPassRate: 0.6)` on
+   each call. `VoltaSDKEvals` writes the file and never ships; `VoltaSDK`
+   reads it at runtime.
+7. **Runs that need a signed or real host.** PCC needs a test bundle
+   hosted by an app signed with the entitlement, and the phone's own model
+   needs a device run with the screen unlocked. Both print their rows;
+   fold them in with
+   `python3 scripts/evals-merge.py run.log path/to/capability-map.json --min-availability 1`,
+   which skips runs where the model could not be reached.
+
 ## Your flow as an adopter
 
 Apple's Evaluations framework needs iOS 27 or macOS 27 and the Xcode 27
