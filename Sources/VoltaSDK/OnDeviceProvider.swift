@@ -9,6 +9,18 @@
 import Foundation
 import FoundationModels
 
+/// Which of Apple's guardrails the on-device model runs under.
+public enum OnDeviceGuardrails: Sendable, Equatable {
+    /// Apple's default guardrails, for open chat.
+    case `default`
+    /// Apple's permissive mode for turning text into other text, such as a
+    /// title or a summary of something the user wrote. The default mode
+    /// blocks some harmless messages (observed: "How long do I have to cook
+    /// pasta?" in German). Plain text only: guided generation keeps the
+    /// default guardrails. Don't use it for open chat.
+    case permissiveContentTransformations
+}
+
 @available(iOS 26.0, macOS 26.0, *)
 public struct OnDeviceProvider: ModelProvider {
 
@@ -20,7 +32,20 @@ public struct OnDeviceProvider: ModelProvider {
     /// the whole prefix.
     private let sessionCache = SessionCache()
 
-    public init() {}
+    /// Fixed for the provider's life, so a cached session can never carry
+    /// one mode's guardrails into a call that expects the other's.
+    public let guardrails: OnDeviceGuardrails
+
+    public init(guardrails: OnDeviceGuardrails = .default) {
+        self.guardrails = guardrails
+    }
+
+    private var model: SystemLanguageModel {
+        switch guardrails {
+        case .default: .default
+        case .permissiveContentTransformations: SystemLanguageModel(guardrails: .permissiveContentTransformations)
+        }
+    }
 
     public func availability() async -> ProviderAvailability {
         switch SystemLanguageModel.default.availability {
@@ -44,7 +69,7 @@ public struct OnDeviceProvider: ModelProvider {
         // history (stateless semantics, D12 — the cache verifies, never
         // assumes).
         let session = sessionCache.checkOut(instructions: instructions, history: history)
-            ?? Self.makeSession(instructions: instructions, history: history)
+            ?? Self.makeSession(model: model, instructions: instructions, history: history)
 
         do {
             let response = try await session.respond(to: prompt)
@@ -78,7 +103,7 @@ public struct OnDeviceProvider: ModelProvider {
         schema: OutputSchema
     ) async throws -> String {
         let session = sessionCache.checkOut(instructions: instructions, history: history)
-            ?? Self.makeSession(instructions: instructions, history: history)
+            ?? Self.makeSession(model: model, instructions: instructions, history: history)
         do {
             let json = try await GuidedGeneration.respond(session: session, prompt: prompt, schema: schema)
             sessionCache.checkIn(
@@ -110,7 +135,7 @@ public struct OnDeviceProvider: ModelProvider {
             instructions: instructions,
             history: history,
             cache: sessionCache,
-            makeSession: { Self.makeSession(instructions: instructions, history: history) },
+            makeSession: { [model] in Self.makeSession(model: model, instructions: instructions, history: history) },
             mapError: { error in
                 if let generation = error as? LanguageModelSession.GenerationError {
                     return Self.map(generation)
@@ -152,17 +177,18 @@ public struct OnDeviceProvider: ModelProvider {
     /// simple initializers; with history it rebuilds a native `Transcript`,
     /// so the model sees the conversation exactly as if it were its own.
     private static func makeSession(
+        model: SystemLanguageModel,
         instructions: String?,
         history: [ChatTurn]
     ) -> LanguageModelSession {
         guard !history.isEmpty else {
             if let instructions, !instructions.isEmpty {
-                return LanguageModelSession(instructions: instructions)
+                return LanguageModelSession(model: model, instructions: instructions)
             }
-            return LanguageModelSession()
+            return LanguageModelSession(model: model)
         }
         let entries = FoundationModelsTranscript.entries(instructions: instructions, history: history)
-        return LanguageModelSession(transcript: Transcript(entries: entries))
+        return LanguageModelSession(model: model, transcript: Transcript(entries: entries))
     }
 
     /// Maps generation errors onto ProviderError, separating the cases the

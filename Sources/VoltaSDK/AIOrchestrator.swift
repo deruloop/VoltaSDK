@@ -132,6 +132,11 @@ public struct AIConfiguration: Sendable {
     /// Enables the on-device model (requires Apple Intelligence on the device).
     public var enableOnDevice: Bool = true
 
+    /// The guardrails the on-device model runs under. Keep the default for
+    /// open chat; a text-to-text job such as naming a chat can use a second
+    /// orchestrator with `.permissiveContentTransformations`.
+    public var onDeviceGuardrails: OnDeviceGuardrails = .default
+
     /// Enables Private Cloud Compute (iOS 27+): Apple's free "powered" tier —
     /// no key, no account, a per-user daily quota (D6). Defaults on: it
     /// degrades gracefully (skipped where the device/entitlement/quota make it
@@ -838,12 +843,12 @@ public actor AIOrchestrator {
 
     // MARK: Provider construction
 
-    private static func buildProviders(from config: AIConfiguration) -> [any ModelProvider] {
+    static func buildProviders(from config: AIConfiguration) -> [any ModelProvider] {
         // On-device requires the iOS 26 Foundation Models framework; below it
         // the slot is simply absent and the chain is cloud-only (D19).
         let onDevice: (any ModelProvider)? = {
             guard config.enableOnDevice else { return nil }
-            if #available(iOS 26.0, macOS 26.0, *) { return OnDeviceProvider() }
+            if #available(iOS 26.0, macOS 26.0, *) { return OnDeviceProvider(guardrails: config.onDeviceGuardrails) }
             return nil
         }()
         let pcc = buildPrivateCloudComputeProvider(from: config)

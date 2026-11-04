@@ -7,6 +7,10 @@ minor versions add, patch versions fix, and nothing shipped changes shape
 without a major version. The 0.x line (0.1.0 to 0.3.5) was the iOS 26 base,
 and 0.3.5 remains the release for projects pinned to Xcode 26.4.
 
+## [Unreleased]
+
+- **`OnDeviceGuardrails`.** `OnDeviceProvider(guardrails:)` and `AIConfiguration.onDeviceGuardrails` choose between Apple's default guardrails and `.permissiveContentTransformations`, for text-to-text jobs such as naming a chat. The default is unchanged. The mode belongs to the provider, so a cached session can't carry it into another call; an app that wants both keeps two orchestrators. Guided generation keeps the default guardrails.
+
 ## [1.2.0] — 2026-10-22 — structured output, the evaluation engine, iOS builds fixed
 
 Additive release: no existing API changes. 1.0.0 through 1.1.1 did not

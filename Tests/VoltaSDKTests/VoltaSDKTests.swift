@@ -1495,3 +1495,29 @@ struct MeasuredCapabilitiesTests {
         #expect(loaded.tasks == ["app.record"])
     }
 }
+
+// MARK: - On-device guardrails
+
+@Suite("On-device guardrails")
+struct OnDeviceGuardrailsTests {
+
+    @available(iOS 26.0, macOS 26.0, *)
+    @Test("Apple's default guardrails stay the default")
+    func defaultStaysDefault() {
+        #expect(AIConfiguration().onDeviceGuardrails == .default)
+        #expect(OnDeviceProvider().guardrails == .default)
+    }
+
+    @available(iOS 26.0, macOS 26.0, *)
+    @Test("The configuration reaches the on-device provider")
+    func configurationReachesProvider() {
+        var config = AIConfiguration()
+        config.enablePrivateCloudCompute = false
+        config.onDeviceGuardrails = .permissiveContentTransformations
+
+        let provider = AIOrchestrator.buildProviders(from: config)
+            .first { $0.identifier == .onDevice } as? OnDeviceProvider
+
+        #expect(provider?.guardrails == .permissiveContentTransformations)
+    }
+}
