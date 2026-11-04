@@ -110,7 +110,7 @@ File map:
   of the chain's first provider (the "baseline"). See D10.
 - **`ChatTurn`** — one app-supplied conversation turn (`.user` / `.assistant`),
   the carrier of transcript transparency (D12).
-- **`OnDeviceProvider`** — `SystemLanguageModel` + availability handling
+- **`OnDeviceProvider`** — `guardrails` picks the `SystemLanguageModel` (`OnDeviceGuardrails`, 1.3.0), fixed for the provider's life so `SessionCache` can't mix modes — `SystemLanguageModel` + availability handling
   (deviceNotEligible / appleIntelligenceNotEnabled / modelNotReady).
   Maps `LanguageModelSession.GenerationError` cases: context window →
   `.contextWindowExceeded` (recoverable), unsupported language →

@@ -47,7 +47,7 @@ independent. The on-device model needs a device with Apple Intelligence
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/deruloop/VoltaSDK.git", from: "1.2.0")
+    .package(url: "https://github.com/deruloop/VoltaSDK.git", from: "1.3.0")
 ]
 ```
 
@@ -60,7 +60,7 @@ UI.
 Add Local… → select the package folder. Note: a local dependency always uses
 the working copy; version tags don't apply.
 
-The latest released version is **1.2.0** (see [CHANGELOG.md](CHANGELOG.md)):
+The latest released version is **1.3.0** (see [CHANGELOG.md](CHANGELOG.md)):
 the complete feature set including the iOS 27 tier, installable from
 iOS 18 / macOS 15. Projects pinned to Xcode 26.4 should use **0.3.5**, the
 last release that builds there.
@@ -287,6 +287,23 @@ config.developerKey = key
 let kit = AIOrchestrator(configuration: config)
 let answer = try await kit.respond(to: "...")
 ```
+
+### 10. On-device guardrails
+
+Apple's default guardrails block some legitimate questions. Foundation Models
+has a looser mode, meant for turning text into other text, and it is the
+loosest available: guardrails can't be switched off.
+
+```swift
+AIOrchestrator.configure {
+    $0.onDeviceGuardrails = .permissiveContentTransformations
+}
+```
+
+The mode applies to every plain-text call of that orchestrator. Guided
+generation keeps the default guardrails, and Private Cloud Compute has no such
+setting. Measured on open chat, the default blocked 7 of 32 tries and the
+permissive mode none. An app that wants both modes keeps two orchestrators.
 
 ## Optional UI (`VoltaSDKUI`)
 

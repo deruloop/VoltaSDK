@@ -95,6 +95,12 @@ questions doc into the design doc; release → CHANGELOG + state here.
   ("Missing package product"); both demo `.xcodeproj` are hand-patched to use
   `XCLocalSwiftPackageReference` and are the source of truth — re-apply that fix
   if you regenerate.
+- **1.3.0 RELEASED (Nov 4, 2026): `OnDeviceGuardrails`.** Additive:
+  `AIConfiguration.onDeviceGuardrails` and `OnDeviceProvider(guardrails:)`
+  expose Apple's `permissiveContentTransformations`. Measured through the
+  stream path on macOS 27 with Ciappitti's instructions: default blocked 7 of
+  32 tries on legitimate questions, permissive none. There is no "off", and
+  PCC has no such setting. First adopter: Ciappitti, for all on-device calls.
 - **1.2.0 RELEASED (Oct 22, 2026): the `evaluation` branch merged into
   `main`.** D21 structured output, the D20 evaluation engine
   (`VoltaSDKEvals`) and the first capability map, D22 runtime gating,

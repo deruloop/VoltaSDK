@@ -11,13 +11,15 @@ import FoundationModels
 
 /// Which of Apple's guardrails the on-device model runs under.
 public enum OnDeviceGuardrails: Sendable, Equatable {
-    /// Apple's default guardrails, for open chat.
+    /// Apple's default guardrails.
     case `default`
-    /// Apple's permissive mode for turning text into other text, such as a
-    /// title or a summary of something the user wrote. The default mode
-    /// blocks some harmless messages (observed: "How long do I have to cook
-    /// pasta?" in German). Plain text only: guided generation keeps the
-    /// default guardrails. Don't use it for open chat.
+    /// Apple's permissive mode, meant for turning text into other text. It is
+    /// the loosest the framework offers: guardrails can't be switched off.
+    /// The default mode blocks some legitimate questions (measured on open
+    /// chat: 7 of 32 tries, such as "Explain how the Holocaust happened" and
+    /// "What is safe sex?"; none in this mode). Plain text only: guided
+    /// generation keeps the default guardrails. Private Cloud Compute has no
+    /// such setting.
     case permissiveContentTransformations
 }
 

@@ -132,9 +132,9 @@ public struct AIConfiguration: Sendable {
     /// Enables the on-device model (requires Apple Intelligence on the device).
     public var enableOnDevice: Bool = true
 
-    /// The guardrails the on-device model runs under. Keep the default for
-    /// open chat; a text-to-text job such as naming a chat can use a second
-    /// orchestrator with `.permissiveContentTransformations`.
+    /// The guardrails the on-device model runs under. See
+    /// `OnDeviceGuardrails`; the mode applies to every call of this
+    /// orchestrator, so an app that wants both modes keeps two orchestrators.
     public var onDeviceGuardrails: OnDeviceGuardrails = .default
 
     /// Enables Private Cloud Compute (iOS 27+): Apple's free "powered" tier —

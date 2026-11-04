@@ -7,9 +7,11 @@ minor versions add, patch versions fix, and nothing shipped changes shape
 without a major version. The 0.x line (0.1.0 to 0.3.5) was the iOS 26 base,
 and 0.3.5 remains the release for projects pinned to Xcode 26.4.
 
-## [Unreleased]
+## [1.3.0] — 2026-11-04 — a choice of on-device guardrails
 
-- **`OnDeviceGuardrails`.** `OnDeviceProvider(guardrails:)` and `AIConfiguration.onDeviceGuardrails` choose between Apple's default guardrails and `.permissiveContentTransformations`, for text-to-text jobs such as naming a chat. The default is unchanged. The mode belongs to the provider, so a cached session can't carry it into another call; an app that wants both keeps two orchestrators. Guided generation keeps the default guardrails.
+Additive release: the default behaviour doesn't change.
+
+- **`OnDeviceGuardrails`.** `AIConfiguration.onDeviceGuardrails` and `OnDeviceProvider(guardrails:)` choose between Apple's default guardrails and `.permissiveContentTransformations`, the loosest mode Foundation Models offers (guardrails can't be switched off). Apple's default blocked 7 of 32 tries on legitimate chat questions, such as "Can I use Benzac on my face every day?" and "Explain how the Holocaust happened"; the permissive mode blocked none, with streaming and multi-turn calls working as before. The mode belongs to the provider, so a cached session can't carry it into a call that expects the other. Guided generation keeps the default guardrails, and Private Cloud Compute has no such setting.
 
 ## [1.2.0] — 2026-10-22 — structured output, the evaluation engine, iOS builds fixed
 
