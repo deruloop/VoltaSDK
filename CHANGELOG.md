@@ -7,6 +7,16 @@ minor versions add, patch versions fix, and nothing shipped changes shape
 without a major version. The 0.x line (0.1.0 to 0.3.5) was the iOS 26 base,
 and 0.3.5 remains the release for projects pinned to Xcode 26.4.
 
+## [1.3.1] — 2026-12-03 — docs-only: the evaluation setup at a glance
+
+- **`docs/evals/README.md` opens with the whole setup in one checklist**, from
+  the first task file to the map gating the app's calls, with a
+  measure-and-record helper for evaluation tests. It adds the step the guide
+  was missing: bundling `capability-map.json` into the app target, where
+  `MeasuredCapabilities(contentsOf:)` loads it into
+  `AIConfiguration.capabilities` (`VoltaSDKEvals` writes the file and never
+  ships; `VoltaSDK` reads it). No code changes.
+
 ## [1.3.0] — 2026-11-04 — a choice of on-device guardrails
 
 Additive release: the default behaviour doesn't change.

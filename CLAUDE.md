@@ -95,6 +95,10 @@ questions doc into the design doc; release → CHANGELOG + state here.
   ("Missing package product"); both demo `.xcodeproj` are hand-patched to use
   `XCLocalSwiftPackageReference` and are the source of truth — re-apply that fix
   if you regenerate.
+- **1.3.1 RELEASED (Dec 3, 2026): docs-only.** The evals guide's "whole
+  setup at a glance" checklist (written on `evaluation` Oct 24, never merged)
+  cherry-picked onto `main`; it documents bundling `capability-map.json` into
+  the app target.
 - **1.3.0 RELEASED (Nov 4, 2026): `OnDeviceGuardrails`.** Additive:
   `AIConfiguration.onDeviceGuardrails` and `OnDeviceProvider(guardrails:)`
   expose Apple's `permissiveContentTransformations`. Measured through the
@@ -426,7 +430,7 @@ available); D18's logging makes any further crossing visible.
     and unit-tested; LIVE JUDGE + CLOUD TIERS PENDING KEYS (none in the
     environment this session). **Raviolo's material moved OUT of the SDK
     (Sep 15):** tasks, experiments, handoff, and its rows of the map now
-    live in `~/Desktop/RavioloApp/apple/RavioloEvals/` (a `RavioloEvals`
+    live in `~/Desktop/1-App/RavioloApp/apple/RavioloEvals/` (a `RavioloEvals`
     unit-test target + scheme that sets `RAVIOLO_EVALS=1`; per-feature
     tests assert measured floors; Raviolo's `project.yml` references
     VoltaSDK by URL on `branch: evaluation` (pushed Sep 16) until 1.2.0
